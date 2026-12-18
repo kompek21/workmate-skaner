@@ -1,5 +1,7 @@
 package pl.capchem.workmate.skaner;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.graphics.Color;
 import android.graphics.Typeface;
@@ -46,6 +48,20 @@ public class ScannerIme extends InputMethodService implements ScanSources.Sink {
     private long lastShiftTap;
     private String lastScan = "";
     private long lastScanAt;
+    private ClipboardManager clip;
+    private String clipLast = null;
+    /** Skaner, który „wkleja” kod przez schowek (i zaraz go czyści): domyślna klawiatura może czytać schowek w tle. */
+    private final ClipboardManager.OnPrimaryClipChangedListener clipListener = () -> {
+        try {
+            ClipData d = clip.getPrimaryClip();
+            String t = d != null && d.getItemCount() > 0 && d.getItemAt(0).getText() != null ? d.getItemAt(0).getText().toString() : "";
+            ScanLog.add("SCHOWEK zmiana: \"" + ScanLog.show(t) + "\"");
+            if (Prefs.clipboard(this) && !t.trim().isEmpty() && !t.equals(clipLast) && t.length() <= 300) {
+                clipLast = t;
+                deliver(t, "schowek", Prefs.enterAfter(this));
+            }
+        } catch (Exception e) { ScanLog.add("SCHOWEK błąd: " + e.getMessage()); }
+    };
 
     // ---------------- cykl życia ----------------
 
@@ -53,11 +69,14 @@ public class ScannerIme extends InputMethodService implements ScanSources.Sink {
         super.onCreate();
         sources = new ScanSources(this, this);
         applySources();
+        clip = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+        if (clip != null) clip.addPrimaryClipChangedListener(clipListener);
         ScanLog.add("KLAWIATURA uruchomiona");
     }
 
     @Override public void onDestroy() {
         if (sources != null) { sources.stopBroadcast(); sources.stopSerial(); }
+        if (clip != null) clip.removePrimaryClipChangedListener(clipListener);
         super.onDestroy();
     }
 

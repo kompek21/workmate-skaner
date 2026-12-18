@@ -70,7 +70,8 @@ public class MainActivity extends Activity {
 
         title(root, "Ustawienia");
         check(root, "Odbieraj kody wysyłane broadcastem przez aplikację skanera", "broadcast", Prefs.broadcast(this));
-        check(root, "Dodaj Enter po kodzie z broadcastu / portu", "enterAfter", Prefs.enterAfter(this));
+        check(root, "Wpisuj kod, który skaner wrzuca do schowka", "clipboard", Prefs.clipboard(this));
+        check(root, "Dodaj Enter po kodzie z broadcastu / portu / schowka", "enterAfter", Prefs.enterAfter(this));
         check(root, "Plan awaryjny: czytaj port skanera bezpośrednio", "serial", Prefs.serial(this));
         EditText path = new EditText(this);
         path.setSingleLine(true);
@@ -89,6 +90,7 @@ public class MainActivity extends Activity {
             ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (cm != null) { cm.setPrimaryClip(ClipData.newPlainText("skaner", ScanLog.dump())); toast("Skopiowano — wklej w wiadomości do IT"); }
         });
+        button(root, "Pokaż usługi skanera w systemie (do dziennika)", v -> { SystemInfo.dump(this); refreshLog(); toast("Dopisane na górze dziennika"); });
         log = text(root, "");
         log.setTypeface(Typeface.MONOSPACE);
         log.setTextSize(11);

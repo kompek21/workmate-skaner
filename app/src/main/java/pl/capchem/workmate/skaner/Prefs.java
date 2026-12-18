@@ -18,6 +18,9 @@ public final class Prefs {
     /** Dodaj Enter po kodzie, który przyszedł broadcastem albo z portu (skaner sam Entera wtedy nie wyśle). */
     public static boolean enterAfter(Context c) { return sp(c).getBoolean("enterAfter", true); }
 
+    /** Wpisuj kod, który skaner wrzuca do schowka. */
+    public static boolean clipboard(Context c) { return sp(c).getBoolean("clipboard", true); }
+
     /** Odbieraj kody wysyłane przez aplikację skanera jako broadcast. */
     public static boolean broadcast(Context c) { return sp(c).getBoolean("broadcast", true); }
 
