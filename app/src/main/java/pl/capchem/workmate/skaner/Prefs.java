@@ -1,0 +1,26 @@
+package pl.capchem.workmate.skaner;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+/** Ustawienia klawiatury (zmieniane na ekranie aplikacji WorkMate Skaner). */
+public final class Prefs {
+    private Prefs() {}
+
+    static SharedPreferences sp(Context c) {
+        return c.getApplicationContext().getSharedPreferences("skaner", Context.MODE_PRIVATE);
+    }
+
+    /** Czytaj port szeregowy skanera bezpośrednio (plan awaryjny, domyślnie wyłączone). */
+    public static boolean serial(Context c) { return sp(c).getBoolean("serial", false); }
+    public static String serialPath(Context c) { return sp(c).getString("serialPath", "/dev/ttyWK1"); }
+
+    /** Dodaj Enter po kodzie, który przyszedł broadcastem albo z portu (skaner sam Entera wtedy nie wyśle). */
+    public static boolean enterAfter(Context c) { return sp(c).getBoolean("enterAfter", true); }
+
+    /** Odbieraj kody wysyłane przez aplikację skanera jako broadcast. */
+    public static boolean broadcast(Context c) { return sp(c).getBoolean("broadcast", true); }
+
+    public static void put(Context c, String key, boolean v) { sp(c).edit().putBoolean(key, v).apply(); }
+    public static void put(Context c, String key, String v) { sp(c).edit().putString(key, v).apply(); }
+}

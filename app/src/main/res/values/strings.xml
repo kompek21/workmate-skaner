@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WorkMate Skaner</string>
+    <string name="ime_name">WorkMate Skaner (klawiatura)</string>
+    <string name="subtype_name">Polski + skaner</string>
+</resources>
