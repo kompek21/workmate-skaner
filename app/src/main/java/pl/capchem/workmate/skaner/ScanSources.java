@@ -13,6 +13,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 /**
  * Inne drogi, którymi skaner może podać kod, poza klawiszami:
@@ -88,15 +89,32 @@ public final class ScanSources {
     static String extract(Intent i) {
         Bundle b = i.getExtras();
         if (b == null) return null;
-        for (String k : KEYS) {
+        for (String k : KEYS) {                      // znane nazwy pól z kodem
             String v = asText(b.get(k));
-            if (v != null && !v.trim().isEmpty()) return v.trim();
+            if (v != null && !v.trim().isEmpty() && !looksLikePackage(v.trim())) return v.trim();
         }
-        for (String k : b.keySet()) {               // nieznana nazwa pola: pierwszy sensowny tekst
-            String v = asText(b.get(k));
-            if (v != null && v.trim().length() >= 3) return v.trim();
+        // nieznana nazwa pola: najlepiej pasujące, z pominięciem nazw aplikacji, akcji, typów i czasu
+        String best = null;
+        int bestScore = -1;
+        for (String k : b.keySet()) {
+            Object o = b.get(k);
+            String v = asText(o);
+            if (v == null || v.trim().isEmpty()) continue;
+            v = v.trim();
+            String kl = k.toLowerCase(Locale.ROOT);
+            if (kl.contains("package") || kl.contains("pkg") || kl.contains("action") || kl.contains("type")
+                    || kl.contains("time") || kl.contains("length") || kl.contains("len") || kl.contains("symbol")) continue;
+            if (looksLikePackage(v)) continue;
+            int score = (kl.contains("code") || kl.contains("data") || kl.contains("scan") || kl.contains("bar") || kl.contains("result") ? 10 : 0)
+                    + (o instanceof byte[] ? 3 : 0) + Math.min(v.length(), 5);
+            if (score > bestScore) { bestScore = score; best = v; }
         }
-        return null;
+        return best;
+    }
+
+    /** „pl.capchem.workmate.skaner”, „com.android.chrome” — nazwa aplikacji, nie kod. */
+    static boolean looksLikePackage(String v) {
+        return v.matches("[a-z][a-z0-9_]*(\\.[a-z0-9_]+){2,}");
     }
 
     static String asText(Object o) {
