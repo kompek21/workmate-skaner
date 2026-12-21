@@ -25,14 +25,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: WorkMateSkaner-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: |
+            app/build/outputs/apk/release/*.apk
+            workmate/build/outputs/apk/release/*.apk
       - name: APK do gałęzi "apk" (do pobrania przez git)
         run: |
-          mkdir -p /tmp/out && cp app/build/outputs/apk/release/*.apk /tmp/out/WorkMateSkaner.apk
+          mkdir -p /tmp/out && cp app/build/outputs/apk/release/*.apk /tmp/out/WorkMateSkaner.apk && cp workmate/build/outputs/apk/release/*.apk /tmp/out/WorkMate.apk
           cd /tmp/out
           git init -q -b apk
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add WorkMateSkaner.apk
+          git add WorkMateSkaner.apk WorkMate.apk
           git commit -qm "APK z ${GITHUB_SHA::7}"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" apk

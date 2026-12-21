@@ -7,3 +7,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "WorkMateSkaner"
 include(":app")
+include(":workmate")

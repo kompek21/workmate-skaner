@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WorkMate</string>
+    <!-- Strona potwierdza, że ta aplikacja jest jej (plik /.well-known/assetlinks.json w WorkMate). -->
+    <string name="asset_statements" translatable="false">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://workmate.capchem.com.pl:1111\"}}]</string>
+</resources>
