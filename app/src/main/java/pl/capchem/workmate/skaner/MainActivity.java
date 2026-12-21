@@ -42,7 +42,7 @@ public class MainActivity extends Activity {
         Uploader.init(this);
         if (!sysDumped) {                                                   // trafi też do panelu
             sysDumped = true;
-            new Thread(() -> { SystemInfo.dump(this); ApkStrings.dump(this, "com.soten.scannerservice"); }).start();
+            new Thread(() -> { NetCheck.run(this); SystemInfo.dump(this); }).start();
         }
         ScrollView sv = new ScrollView(this);
         LinearLayout root = new LinearLayout(this);
@@ -97,6 +97,7 @@ public class MainActivity extends Activity {
             ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (cm != null) { cm.setPrimaryClip(ClipData.newPlainText("skaner", ScanLog.dump())); toast("Skopiowano — wklej w wiadomości do IT"); }
         });
+        button(root, "Test sieci i DNS (wynik idzie do panelu)", v -> { new Thread(() -> NetCheck.run(this)).start(); toast("Testuję sieć — wynik za kilka sekund"); });
         button(root, "Przeanalizuj aplikację skanera Soten (do dziennika)", v -> { new Thread(() -> ApkStrings.dump(this, "com.soten.scannerservice")).start(); toast("Analizuję — wynik za chwilę w dzienniku i w panelu"); });
         button(root, "Pokaż usługi skanera w systemie (do dziennika)", v -> { SystemInfo.dump(this); refreshLog(); toast("Dopisane na górze dziennika"); });
         log = text(root, "");

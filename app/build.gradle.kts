@@ -10,8 +10,8 @@ android {
         applicationId = "pl.capchem.workmate.skaner"
         minSdk = 26
         targetSdk = 34
-        versionCode = 9
-        versionName = "1.8"
+        versionCode = 10
+        versionName = "1.9"
     }
 
     // Jeden stały klucz dla wszystkich wersji (Android Studio, GitHub Actions) — aktualizacje instalują się na starą wersję.
