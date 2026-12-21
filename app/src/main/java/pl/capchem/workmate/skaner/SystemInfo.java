@@ -5,7 +5,12 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ServiceInfo;
+import android.database.Cursor;
+import android.net.Uri;
 import android.provider.Settings;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 
 import java.util.List;
 import java.util.Locale;
@@ -41,6 +46,33 @@ public final class SystemInfo {
             if (p.services != null) for (ServiceInfo s : p.services)
                 b.append("   usługa: ").append(s.name).append(s.permission != null ? " [" + s.permission + "]" : "").append('\n');
             if (p.receivers != null) for (ActivityInfo r : p.receivers) b.append("   odbiornik: ").append(r.name).append('\n');
+        }
+        b.append("\n=== USTAWIENIA SYSTEMU (scan/soten/barcode) ===\n");
+        for (Uri u : new Uri[]{Settings.System.CONTENT_URI, Settings.Global.CONTENT_URI, Settings.Secure.CONTENT_URI}) {
+            try (Cursor cur = c.getContentResolver().query(u, new String[]{"name", "value"}, null, null, null)) {
+                if (cur == null) { b.append(u.getLastPathSegment()).append(": brak dostępu\n"); continue; }
+                while (cur.moveToNext()) {
+                    String n = cur.getString(0), v = cur.getString(1);
+                    String l = (n == null ? "" : n).toLowerCase(Locale.ROOT);
+                    if (l.contains("scan") || l.contains("soten") || l.contains("barcode") || l.contains("wedge") || l.contains("tty") || l.contains("decode"))
+                        b.append(u.getLastPathSegment()).append(": ").append(n).append(" = ").append(v).append('\n');
+                }
+            } catch (Exception e) { b.append(u.getLastPathSegment()).append(": ").append(e.getClass().getSimpleName()).append(' ').append(e.getMessage()).append('\n'); }
+        }
+        b.append("=== WŁAŚCIWOŚCI (getprop: scan/soten/barcode/tty) ===\n");
+        try {
+            Process pr = Runtime.getRuntime().exec(new String[]{"getprop"});
+            BufferedReader r = new BufferedReader(new InputStreamReader(pr.getInputStream()));
+            String line;
+            while ((line = r.readLine()) != null) {
+                String l = line.toLowerCase(Locale.ROOT);
+                if (l.contains("scan") || l.contains("soten") || l.contains("barcode") || l.contains("tty") || l.contains("wedge")) b.append(line).append('\n');
+            }
+        } catch (Exception e) { b.append("getprop: ").append(e.getMessage()).append('\n'); }
+        b.append("=== PORTY ===\n");
+        for (String path : new String[]{"/dev/tty1WK1", "/dev/ttyWK1", "/dev/ttyMT2"}) {
+            java.io.File f = new java.io.File(path);
+            b.append(path).append(": ").append(f.exists() ? "jest" : "brak").append(f.exists() ? (f.canRead() ? ", odczyt OK" : ", odczyt ZABRONIONY") : "").append('\n');
         }
         b.append("=== koniec ===");
         ScanLog.add(b.toString());

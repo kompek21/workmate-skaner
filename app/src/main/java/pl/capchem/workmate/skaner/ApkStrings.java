@@ -9,7 +9,10 @@ import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Enumeration;
+import java.util.List;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 import java.util.Set;
@@ -23,6 +26,11 @@ import java.util.zip.ZipFile;
  */
 public final class ApkStrings {
     private ApkStrings() {}
+
+    private static final Pattern NOISE = Pattern.compile(
+            "(^abc_|^mtrl_|^design_|^material_|^m3_|^Widget_|^TextAppearance|^Theme|^Base_|ActionBar|ActionMode|ActionMenu|Fragment|ViewModel|"
+                    + "Snackbar|FloatingAction|Chip|TextInputLayout|Constraint|RecyclerView|Emoji|Metadata|LiveData|Typeface|PathData|Accessibility|"
+                    + "Tint|tint|AppCompat|Menu|Toolbar|Drawable|Shape|Motion|Slider|Tab|Dialog|Transition|Lifecycle|Savedstate)");
 
     private static final Pattern INTERESTING = Pattern.compile(
             "(?i).*(scan|barcode|decode|broadcast|action|intent|extra|keyevent|inject|instrument|sendstring|committext|"
@@ -48,13 +56,33 @@ public final class ApkStrings {
                     if (!anyDex) out.append("(brak classes.dex w APK — kod jest w pliku .odex/.vdex obok, nieczytelny tą metodą)\n");
                 }
             }
+            // najpierw to, co zdradza działanie usługi; bez śmieci z bibliotek (androidx, material, zasoby)
+            List<String> soten = new ArrayList<>(), dotted = new ArrayList<>(), keys = new ArrayList<>(), other = new ArrayList<>();
+            for (String x : found) {
+                if (x.length() < 3 || x.length() > 140) continue;
+                String l = x.toLowerCase(Locale.ROOT);
+                if (l.contains("soten")) { if (!x.startsWith("L")) soten.add(x); else if (x.contains("$") == false) soten.add(x); continue; }
+                if (x.endsWith(".java") || x.endsWith(".kt") || x.startsWith("L") || x.startsWith("[") || x.startsWith("(")) continue;
+                if (NOISE.matcher(x).find()) continue;
+                if (x.matches("[a-z][a-z0-9_]*(\\.[A-Za-z0-9_$]+){2,}")) {
+                    if (!x.startsWith("android.view") && !x.startsWith("androidx") && !x.startsWith("com.google") && !x.startsWith("android.widget")
+                            && !x.startsWith("android.support") && !x.startsWith("java.") && !x.startsWith("kotlin")) dotted.add(x);
+                    continue;
+                }
+                if (x.matches("[a-z][a-z0-9]*(_[a-z0-9]+)+") || x.matches("[a-z]+[A-Z][A-Za-z0-9]*")) {
+                    if (INTERESTING.matcher(x).matches()) keys.add(x);
+                    continue;
+                }
+                if (INTERESTING.matcher(x).matches() && !x.matches(".*[A-Z][a-z]+_[a-z].*")) other.add(x);
+            }
             int n = 0;
-            for (String s : found) {
-                if (s.length() < 3 || s.length() > 120) continue;
-                if (s.startsWith("L") && s.endsWith(";") && !s.toLowerCase(Locale.ROOT).contains("soten")) continue;   // klasy bibliotek
-                if (!INTERESTING.matcher(s).matches()) continue;
-                out.append(ScanLog.show(s)).append('\n');
-                if (++n >= 400) { out.append("… (ucięte)\n"); break; }
+            for (List<String> grp : Arrays.asList(soten, dotted, keys, other)) {
+                out.append(grp == soten ? "-- soten --\n" : grp == dotted ? "-- nazwy (akcje, pakiety, klucze) --\n" : grp == keys ? "-- pola/ustawienia --\n" : "-- inne --\n");
+                for (String x : grp) {
+                    out.append(ScanLog.show(x)).append('\n');
+                    if (++n >= 500) break;
+                }
+                if (n >= 500) { out.append("… (ucięte)\n"); break; }
             }
             out.append("(napisów pasujących: ").append(n).append(")\n");
         } catch (PackageManager.NameNotFoundException e) {

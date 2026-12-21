@@ -13,7 +13,10 @@ public final class Prefs {
 
     /** Czytaj port szeregowy skanera bezpośrednio (plan awaryjny, domyślnie wyłączone). */
     public static boolean serial(Context c) { return sp(c).getBoolean("serial", false); }
-    public static String serialPath(Context c) { return sp(c).getString("serialPath", "/dev/ttyWK1"); }
+    public static String serialPath(Context c) {
+        String v = sp(c).getString("serialPath", "/dev/tty1WK1");
+        return "/dev/ttyWK1".equals(v) ? "/dev/tty1WK1" : v;          // poprawna nazwa portu skanera Soten T60
+    }
 
     /** Dodaj Enter po kodzie, który przyszedł broadcastem albo z portu (skaner sam Entera wtedy nie wyśle). */
     public static boolean enterAfter(Context c) { return sp(c).getBoolean("enterAfter", true); }
