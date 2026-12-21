@@ -35,8 +35,12 @@ public class MainActivity extends Activity {
         @Override public void run() { refreshLog(); main.postDelayed(this, 1000); }
     };
 
+    private static boolean sysDumped;
+
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Uploader.init(this);
+        if (!sysDumped) { sysDumped = true; new Thread(() -> SystemInfo.dump(this)).start(); }   // trafi też do panelu
         ScrollView sv = new ScrollView(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -81,12 +85,13 @@ public class MainActivity extends Activity {
         text(root, "Port czytaj tylko, gdy test pokaże, że klawisze ze skanera nie dochodzą. Aplikacja skanera może wtedy "
                 + "przestać wpisywać do paska adresu — to normalne. Zmiany działają od następnego pola tekstowego.");
 
-        title(root, "Diagnostyka — co dostała klawiatura");
+        title(root, "Diagnostyka — co dostała klawiatura (wysyła się sama do panelu WorkMate)");
         LinearLayout btns = new LinearLayout(this);
         btns.setOrientation(LinearLayout.HORIZONTAL);
         root.addView(btns);
         smallButton(btns, "Wyczyść", v -> { ScanLog.clear(); refreshLog(); });
-        smallButton(btns, "Kopiuj dla IT", v -> {
+        smallButton(btns, "Wyślij do panelu", v -> { Uploader.sendNow(); toast("Wysyłam…"); });
+        smallButton(btns, "Kopiuj", v -> {
             ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (cm != null) { cm.setPrimaryClip(ClipData.newPlainText("skaner", ScanLog.dump())); toast("Skopiowano — wklej w wiadomości do IT"); }
         });
@@ -140,7 +145,7 @@ public class MainActivity extends Activity {
         state.setTextColor(en && sel ? Color.rgb(0x3d, 0xdc, 0x97) : Color.rgb(0xf5, 0xc4, 0x51));
     }
 
-    private void refreshLog() { if (log != null) log.setText(ScanLog.dump()); }
+    private void refreshLog() { if (log != null) log.setText(Uploader.status() + "\n\n" + ScanLog.dump()); }
 
     // ---------------- drobne pomocniki widoku ----------------
 

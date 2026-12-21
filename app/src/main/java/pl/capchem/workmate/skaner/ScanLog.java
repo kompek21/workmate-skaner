@@ -2,7 +2,10 @@ package pl.capchem.workmate.skaner;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 /** Dziennik diagnostyczny w pamięci: co klawiatura dostała od skanera (klawisze, broadcasty, port). */
@@ -17,6 +20,14 @@ public final class ScanLog {
         String t = new SimpleDateFormat("HH:mm:ss.SSS", Locale.US).format(new Date());
         LINES.addFirst(t + "  " + line);
         while (LINES.size() > MAX) LINES.removeLast();
+        Uploader.schedule();
+    }
+
+    /** Od najstarszej do najnowszej (do wysłania do panelu). */
+    public static synchronized List<String> chronological() {
+        List<String> l = new ArrayList<>(LINES);
+        Collections.reverse(l);
+        return l;
     }
 
     public static synchronized String dump() {

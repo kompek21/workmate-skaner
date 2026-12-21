@@ -67,6 +67,7 @@ public class ScannerIme extends InputMethodService implements ScanSources.Sink {
 
     @Override public void onCreate() {
         super.onCreate();
+        Uploader.init(this);
         sources = new ScanSources(this, this);
         applySources();
         clip = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
