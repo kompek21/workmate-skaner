@@ -12,9 +12,14 @@ public final class Prefs {
     }
 
     /** Czytaj port szeregowy skanera bezpośrednio (plan awaryjny, domyślnie wyłączone). */
-    public static boolean serial(Context c) { return sp(c).getBoolean("serial", false); }
+    public static boolean serial(Context c) { return sp(c).getBoolean("serial", true); }   // T60EX: działa tylko ta droga
     public static String serialPath(Context c) {
-        String v = sp(c).getString("serialPath", "/dev/tty1WK1");
+        String def = "/dev/tty1WK1";
+        try {                                                          // port skanera z ustawień usługi Soten, jeśli jest
+            String sys = android.provider.Settings.System.getString(c.getContentResolver(), "Barcode");
+            if (sys != null && sys.startsWith("/dev/") && new java.io.File(sys).exists()) def = sys;
+        } catch (Exception ignored) {}
+        String v = sp(c).getString("serialPath", def);
         return "/dev/ttyWK1".equals(v) ? "/dev/tty1WK1" : v;          // poprawna nazwa portu skanera Soten T60
     }
 

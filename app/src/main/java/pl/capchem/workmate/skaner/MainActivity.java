@@ -79,14 +79,13 @@ public class MainActivity extends Activity {
         check(root, "Odbieraj kody wysyłane broadcastem przez aplikację skanera", "broadcast", Prefs.broadcast(this));
         check(root, "Wpisuj kod, który skaner wrzuca do schowka", "clipboard", Prefs.clipboard(this));
         check(root, "Dodaj Enter po kodzie z broadcastu / portu / schowka", "enterAfter", Prefs.enterAfter(this));
-        check(root, "Plan awaryjny: czytaj port skanera bezpośrednio", "serial", Prefs.serial(this));
+        check(root, "Czytaj kod prosto z portu skanera (T60EX — zalecane, włączone domyślnie)", "serial", Prefs.serial(this));
         EditText path = new EditText(this);
         path.setSingleLine(true);
         path.setText(Prefs.serialPath(this));
         path.setOnFocusChangeListener((v, has) -> { if (!has) Prefs.put(this, "serialPath", path.getText().toString().trim()); });
         root.addView(path);
-        text(root, "Port czytaj tylko, gdy test pokaże, że klawisze ze skanera nie dochodzą. Aplikacja skanera może wtedy "
-                + "przestać wpisywać do paska adresu — to normalne. Zmiany działają od następnego pola tekstowego.");
+        text(root, "Port skanera Soten T60EX: /dev/tty1WK1. Zmiany działają od następnego pola tekstowego.");
 
         title(root, "Diagnostyka — co dostała klawiatura (wysyła się sama do panelu WorkMate)");
         LinearLayout btns = new LinearLayout(this);
